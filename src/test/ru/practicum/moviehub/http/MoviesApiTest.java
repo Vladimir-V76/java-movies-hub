@@ -414,4 +414,17 @@ public class MoviesApiTest {
         assertEquals("Некорректный параметр запроса - 'year'", resp.body().trim(),
                 "Некорректный параметр запроса - 'year'");
     }
+
+    @Test
+    void should405IfMethodNotAllowed() throws Exception {
+        HttpRequest req = HttpRequest.newBuilder()
+                .uri(URI.create(BASE + "/movies?year=s2018"))
+                .header("Content-Type", "application/json; charset=UTF-8")
+                .PUT(HttpRequest.BodyPublishers.ofString("", StandardCharsets.UTF_8))
+                .build();
+
+        HttpResponse<String> resp =
+                client.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(405, resp.statusCode(), "При отсутствии метода должен вернуть 400");
+    }
 }

@@ -114,6 +114,9 @@ public class MoviesHandler extends BaseHttpHandler {
             errors.setDetails("Тело запроса не должно быть пустым");
             return new ApiResult(422, gson.toJson(errors));
         }
+        if (exchange.getRequestHeaders().get("Content-Type") == null) {
+            return new ApiResult(415, "Заголовок Content-Type обязателен для этого запроса");
+        }
         Optional<String> result = exchange.getRequestHeaders().get("Content-Type").stream()
                 .map(s -> s.trim().toLowerCase())
                 .filter(s -> s.contains("application/json"))
@@ -130,6 +133,11 @@ public class MoviesHandler extends BaseHttpHandler {
         }
 
         String title = newMovie.title();
+        if (title == null) {
+            errors.setError("Ошибка валидации");
+            errors.setDetails("Название не должно быть null");
+            return new ApiResult(422, gson.toJson(errors));
+        }
         if (title.isBlank()) {
             errors.setError("Ошибка валидации");
             errors.setDetails("Название не должно быть пустым");
